@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://beziercraft.msrnayeem.workers.dev/sitemap.xml

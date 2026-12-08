@@ -423,29 +423,39 @@ export function BezierCanvas({
     const h = canvas.height;
     if (!w || !h) return;
 
+    const scale = Math.min(w / VW, h / VH);
+    const ox = (w - VW * scale) / 2;
+    const oy = (h - VH * scale) / 2;
+
     ctx.save();
     ctx.clearRect(0, 0, w, h);
-    ctx.scale(w / VW, h / VH);
+    ctx.translate(ox, oy);
+    ctx.scale(scale, scale);
 
-    // Drafting grid
+    // Seamless drafting grid extending across the full visible viewport
+    const minX = Math.floor(-ox / scale / 80) * 80;
+    const maxX = Math.ceil((w - ox) / scale / 80) * 80;
+    const minY = Math.floor(-oy / scale / 80) * 80;
+    const maxY = Math.ceil((h - oy) / scale / 80) * 80;
+
     ctx.strokeStyle = "rgba(148, 163, 184, 0.055)";
     ctx.lineWidth = 1;
-    for (let x = 0; x <= VW; x += 80) {
+    for (let x = minX; x <= maxX; x += 80) {
       ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, VH);
+      ctx.moveTo(x, minY);
+      ctx.lineTo(x, maxY);
       ctx.stroke();
     }
-    for (let y = 0; y <= VH; y += 80) {
+    for (let y = minY; y <= maxY; y += 80) {
       ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(VW, y);
+      ctx.moveTo(minX, y);
+      ctx.lineTo(maxX, y);
       ctx.stroke();
     }
 
     ctx.fillStyle = "rgba(148, 163, 184, 0.14)";
-    for (let x = 40; x < VW; x += 40) {
-      for (let y = 40; y < VH; y += 40) {
+    for (let x = minX + 40; x < maxX; x += 40) {
+      for (let y = minY + 40; y < maxY; y += 40) {
         ctx.fillRect(x - 0.5, y - 0.5, 1, 1);
       }
     }
@@ -931,9 +941,12 @@ export function BezierCanvas({
 
   const getCanvasPoint = (e: React.PointerEvent | React.MouseEvent): Point => {
     const rect = canvasRef.current!.getBoundingClientRect();
+    const scale = Math.min(rect.width / VW, rect.height / VH);
+    const ox = (rect.width - VW * scale) / 2;
+    const oy = (rect.height - VH * scale) / 2;
     return {
-      x: ((e.clientX - rect.left) / rect.width) * VW,
-      y: ((e.clientY - rect.top) / rect.height) * VH
+      x: (e.clientX - rect.left - ox) / scale,
+      y: (e.clientY - rect.top - oy) / scale
     };
   };
 
@@ -1135,10 +1148,19 @@ export function BezierCanvas({
       const h = e.shiftKey ? snap45(a, rawPt) : rawPt;
       a.outX = h.x;
       a.outY = h.y;
-      if (e.altKey) a.broken = true;
-      if (!a.broken && !e.altKey) {
-        a.inX = 2 * a.x - h.x;
-        a.inY = 2 * a.y - h.y;
+      if (!current.closed && drag.index === next.length - 1) {
+        // Aiming the trailing outgoing handle prepares the next segment without disturbing the already-drawn incoming segment.
+        const mirrorInX = 2 * a.x - a.outX;
+        const mirrorInY = 2 * a.y - a.outY;
+        if (Math.hypot(a.inX - mirrorInX, a.inY - mirrorInY) > 3) {
+          a.broken = true;
+        }
+      } else {
+        if (e.altKey) a.broken = true;
+        if (!a.broken && !e.altKey) {
+          a.inX = 2 * a.x - h.x;
+          a.inY = 2 * a.y - h.y;
+        }
       }
     } else if (drag.mode === "in") {
       const h = e.shiftKey ? snap45(a, rawPt) : rawPt;
@@ -1239,7 +1261,7 @@ export function BezierCanvas({
   return (
     <div
       ref={wrapRef}
-      className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/10 bg-[#0A0C10] select-none touch-none"
+      className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/10 bg-[#0A0C10] select-none touch-none lg:aspect-auto lg:h-full lg:min-h-[260px]"
     >
       <canvas
         ref={canvasRef}
@@ -1256,9 +1278,9 @@ export function BezierCanvas({
       />
 
       {/* In-canvas live Accuracy % and Node Count HUD */}
-      <div className="pointer-events-none absolute top-3 left-3.5 flex items-center gap-4 font-mono text-xs tabular-nums">
-        <div className="flex items-baseline gap-1.5">
-          <span className="font-sans text-[11px] text-slate-500">Accuracy</span>
+      <div className="pointer-events-none absolute top-2 left-2.5 flex items-center gap-2.5 font-mono text-[11px] tabular-nums sm:top-3 sm:left-3.5 sm:gap-4 sm:text-xs">
+        <div className="flex items-baseline gap-1 sm:gap-1.5">
+          <span className="font-sans text-[10px] text-slate-500 sm:text-[11px]">Accuracy</span>
           <span
             className={`font-semibold ${
               accuracy >= 92
@@ -1274,8 +1296,8 @@ export function BezierCanvas({
         <span className="text-white/15" aria-hidden="true">
           ·
         </span>
-        <div className="flex items-baseline gap-1.5">
-          <span className="font-sans text-[11px] text-slate-500">Nodes</span>
+        <div className="flex items-baseline gap-1 sm:gap-1.5">
+          <span className="font-sans text-[10px] text-slate-500 sm:text-[11px]">Nodes</span>
           <span
             className={`font-semibold ${
               anchors.length > level.parNodes
@@ -1293,7 +1315,7 @@ export function BezierCanvas({
       {tutorialPlaying && !noticeText && (
         <div
           role="status"
-          className="pointer-events-none absolute top-3.5 right-3.5 rounded-lg border border-sky-500/35 bg-[#0D1622]/95 px-3 py-1 text-xs font-medium text-sky-200 shadow-lg backdrop-blur-sm whitespace-nowrap"
+          className="pointer-events-none absolute top-2 right-2.5 rounded-lg border border-sky-500/35 bg-[#0D1622]/95 px-2.5 py-1 text-[11px] font-medium text-sky-200 shadow-lg backdrop-blur-sm whitespace-nowrap sm:top-3.5 sm:right-3.5 sm:px-3 sm:text-xs"
         >
           Tutorial · Click to draw
         </div>
@@ -1302,13 +1324,13 @@ export function BezierCanvas({
       {noticeText && (
         <div
           role="status"
-          className="pointer-events-none absolute top-11 left-1/2 -translate-x-1/2 rounded-lg border border-rose-500/40 bg-[#1B1015]/95 px-3.5 py-1.5 text-xs font-medium text-rose-200 shadow-lg backdrop-blur-sm whitespace-nowrap"
+          className="pointer-events-none absolute top-9 left-1/2 max-w-[92%] -translate-x-1/2 rounded-lg border border-rose-500/40 bg-[#1B1015]/95 px-3 py-1.5 text-center text-[11px] font-medium text-rose-200 shadow-lg backdrop-blur-sm sm:top-11 sm:px-3.5 sm:text-xs"
         >
           {noticeText}
         </div>
       )}
 
-      <div className="pointer-events-none absolute bottom-3 left-3.5 flex items-center gap-3 font-mono text-[11px] text-slate-500 tabular-nums">
+      <div className="pointer-events-none absolute bottom-2 left-2.5 flex items-center gap-2.5 font-mono text-[10px] text-slate-500 tabular-nums sm:bottom-3 sm:left-3.5 sm:gap-3 sm:text-[11px]">
         <span>
           {cursorCoords ? `X ${cursorCoords.x}  Y ${cursorCoords.y}` : "800 × 500"}
         </span>

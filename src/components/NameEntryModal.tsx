@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
+import { LEVELS } from "../lib/levels";
 
 interface Props {
   open: boolean;
   canDismiss: boolean;
+  isSwitching?: boolean;
+  initialName?: string;
   recentPlayers: string[];
   onSelect: (name: string) => void;
   onClose: () => void;
@@ -12,11 +15,20 @@ interface Props {
 export function NameEntryModal({
   open,
   canDismiss,
+  isSwitching = false,
+  initialName = "",
   recentPlayers,
   onSelect,
   onClose
 }: Props) {
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialName);
+
+  useEffect(() => {
+    if (open) {
+      setName(initialName);
+    }
+  }, [open, initialName]);
+
   if (!open) return null;
 
   return (
@@ -25,18 +37,21 @@ export function NameEntryModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="studio-entry-title"
+      onClick={(e) => {
+        if (canDismiss && e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="w-full max-w-md rounded-xl border border-white/10 bg-[#131720] p-6 shadow-2xl">
+      <div className="w-full max-w-md rounded-xl border border-white/10 bg-[#131720] p-5 shadow-2xl sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-medium text-slate-400">
-              BezierCraft · 20 Vector Challenges
+              BezierCraft · {LEVELS.length} Vector Challenges
             </p>
             <h2
               id="studio-entry-title"
-              className="mt-1 text-2xl font-semibold tracking-tight text-white"
+              className="mt-1 text-xl font-semibold tracking-tight text-white sm:text-2xl"
             >
-              {canDismiss ? "Switch Vectorist" : "Enter the Drafting Studio"}
+              {isSwitching ? "Switch Vectorist" : "Enter the Game Room"}
             </h2>
           </div>
           {canDismiss && (
@@ -44,7 +59,7 @@ export function NameEntryModal({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/5 hover:text-white shrink-0"
             >
               <X className="h-4 w-4" />
             </button>
@@ -52,8 +67,7 @@ export function NameEntryModal({
         </div>
 
         <p className="mt-3 text-sm leading-relaxed text-slate-400">
-          Master the Bezier pen tool with Adobe Illustrator controls, strict guide-corridor
-          precision, and a live studio leaderboard.
+          Enter your player name to track your progress, accuracy, and studio leaderboard rank.
         </p>
 
         <form
@@ -73,7 +87,7 @@ export function NameEntryModal({
           >
             Player Name
           </label>
-          <div className="mt-2 flex gap-2">
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
             <input
               id="player-name-input"
               type="text"
@@ -83,13 +97,13 @@ export function NameEntryModal({
               onChange={(e) => setName(e.target.value)}
               autoFocus
               required
-              className="flex-1 rounded-lg border border-white/10 bg-[#0B0E14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition-colors focus:border-sky-500"
+              className="min-h-[44px] flex-1 rounded-lg border border-white/10 bg-[#0B0E14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition-colors focus:border-sky-500"
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-sky-400 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-sky-400 whitespace-nowrap shrink-0"
             >
-              <span>Start</span>
+              <span>{isSwitching ? "Switch" : "Play"}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -104,7 +118,7 @@ export function NameEntryModal({
                   key={player}
                   type="button"
                   onClick={() => onSelect(player)}
-                  className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-sky-500/50 hover:bg-sky-500/10 hover:text-white whitespace-nowrap"
+                  className="min-h-[38px] rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-sky-500/50 hover:bg-sky-500/10 hover:text-white whitespace-nowrap"
                 >
                   {player}
                 </button>

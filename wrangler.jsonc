@@ -4,13 +4,19 @@
   "compatibility_date": "2025-05-01",
   "assets": {
     "directory": "./dist",
-    "binding": "ASSETS"
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "beziercraft-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
-    }
-  ]
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  }
+  // Optional Cloudflare D1 database binding for persistent global leaderboard:
+  // Either bind a D1 database with variable name "DB" in Cloudflare Dashboard
+  // (Workers & Pages -> beziercraft -> Settings -> Bindings), OR run
+  // `npx wrangler d1 create beziercraft-db`, uncomment below, and paste your real database_id:
+  //
+  // "d1_databases": [
+  //   {
+  //     "binding": "DB",
+  //     "database_name": "beziercraft-db",
+  //     "database_id": "<YOUR_REAL_D1_DATABASE_UUID>"
+  //   }
+  // ]
 }

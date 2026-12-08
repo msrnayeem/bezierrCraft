@@ -177,7 +177,7 @@ function computeBidirectionalScore(a: Point[], b: Point[]): number {
   return Math.max(0, Math.min(100, 100 * Math.exp(-adjusted / 28)));
 }
 
-export const NODE_CORRIDOR_TOLERANCE = CORRIDOR_RADIUS - 2;
+export const NODE_CORRIDOR_TOLERANCE = CORRIDOR_RADIUS;
 export const CURVE_CORRIDOR_TOLERANCE = CORRIDOR_RADIUS - 2;
 
 export function isSegmentInsideCorridor(

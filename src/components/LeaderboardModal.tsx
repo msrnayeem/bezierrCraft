@@ -91,8 +91,8 @@ export function LeaderboardModal({ open, currentPlayer, onClose }: Props) {
           </div>
         </div>
 
-        <div className="overflow-y-auto px-6 py-4">
-          <table className="w-full border-collapse text-left text-sm">
+        <div className="overflow-auto px-4 py-4 sm:px-6">
+          <table className="w-full min-w-[460px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-white/8 text-xs font-medium text-slate-400">
                 <th className="py-2.5 pr-3">Rank</th>
