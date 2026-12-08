@@ -1,0 +1,8 @@
+{
+  "name": "BezierCraft",
+  "description": "Precision vector pen-tool studio and Bezier curve mastery game with 20 handcrafted levels, Adobe Illustrator controls, and a full-stack global leaderboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
